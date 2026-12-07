@@ -1,0 +1,72 @@
+:root {
+    --text-color: white;
+    --main-background: #44444496;
+    --accent-color: #1e1e1f;
+    --button-color: #dc1414;
+    --box-shadow: 0 4px 8px 0 rgba(82, 82, 82, 0.5);
+    --font: "Poppins", "sans-serif";
+}
+
+body {
+    margin: 0;
+    padding: 0;
+    font-family: var(--font);
+    color: var(--text-color);
+    font-weight: bold;
+  
+}
+
+::-webkit-scrollbar {
+    display: none;
+}
+
+ul {
+    list-style-type: none;
+    padding-inline-start: 0;
+  
+}
+
+li {
+    list-style-type: none;
+  
+}
+
+label {
+    display: block;
+  
+    margin: 10px 0 5px;
+}
+
+select,
+input {
+    width: 50%;
+    padding: 8px;
+    margin-bottom: 15px;
+    border-style: solid;
+  border-radius: 1px;
+  border-width: 0.1rem;
+  border-color: rgba(110, 110, 119, 0.925);
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.089) 0%, rgba(77, 79, 87, 0.177) 100%);
+    color: var(--text-color);
+    font-weight: bold;
+    font-family: var(--font);
+    box-shadow: var(--box-shadow);
+    text-align: center;
+}
+
+select option {
+    background-color: var(--accent-color);
+}
+
+select:focus {
+    outline: none;
+}
+
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+    display: none;
+}
+
+input:focus {
+    outline: none;
+}

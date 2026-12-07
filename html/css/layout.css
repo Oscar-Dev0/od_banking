@@ -1,0 +1,192 @@
+.banking-container {
+  
+    display: flex;
+    height: 50vh;
+    width: 50vw;
+    top: 50%;
+    left: 50%;
+    position: absolute;
+    transform: translate(-50%, -50%);
+   border-style: solid;
+  border-radius: 3px;
+  border-width: 0.1rem;
+  border-color: rgba(110, 110, 119, 0.925);
+  background: radial-gradient(circle, rgba(0, 0, 0, 0.692) 0%, rgba(0, 0, 0, 0.692) 100%);
+}
+
+.sidebar {
+    height: 100%;
+    width: 20%;
+    display: flex;
+    flex-shrink: 0;
+    flex-direction: column;
+    justify-content: space-between;
+    border-radius: 3px;
+    border-width: 0.15rem;
+    border-color: rgba(110, 110, 119, 0.925);
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.089) 0%, rgba(77, 79, 87, 0.177) 100%);
+}
+
+.sidebar-header {
+    background: radial-gradient(circle, rgba(255, 99, 71, 0.684) 0%, rgba(255, 69, 0, 0.256) 100%);
+    border-style: solid;
+    border-radius: 3px;
+    border-width: 0.15rem;
+    border-color: rgb(255, 69, 0);
+    margin: 10px;
+    padding: 10px 20px;
+}
+
+.sidebar-footer {
+    background: radial-gradient(circle, rgba(255, 99, 71, 0.684) 0%, rgba(255, 69, 0, 0.256) 100%);
+    border-style: solid;
+    border-radius: 3px;
+    border-width: 0.15rem;
+    border-color: rgb(255, 69, 0);
+    margin: 10px;
+    padding: 10px 20px;
+    box-shadow: var(--box-shadow);
+}
+
+.sidebar-accounts {
+    display: flex;
+    flex-grow: 1;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow-x: hidden;
+    overflow-y: scroll;
+  
+}
+
+.sidebar-accounts li {
+    background: radial-gradient(circle, rgba(255, 99, 71, 0.684) 0%, rgba(255, 69, 0, 0.256) 100%);
+    border-style: solid;
+    border-radius: 3px;
+    border-width: 0.15rem;
+    border-color: rgb(255, 69, 0);
+    margin-bottom: 10px;
+    margin-right: 10px;
+    margin-left: 10px;
+    padding: 10px 20px;
+    cursor: pointer;
+    box-shadow: rgb(255, 69, 0);
+}
+
+.sidebar-selected {
+    border-right: 2px solid var(--button-color);
+}
+
+.main-content {
+    display: flex;
+    flex-grow: 1;
+    flex-direction: column;
+    border-top-right-radius: 10px;
+    border-bottom-right-radius: 10px;
+}
+
+.nav-bar {
+    min-height: 10%;
+    max-height: 10%;
+    width: 100%;
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.089) 0%, rgba(77, 79, 87, 0.177) 100%);
+}
+
+.nav-options {
+    display: flex;
+    align-items: center;
+}
+
+.nav-option {
+    display: flex;
+    align-items: center;
+    background: radial-gradient(circle, rgba(255, 99, 71, 0.684) 0%, rgba(255, 69, 0, 0.256) 100%);
+    border-style: solid;
+    border-radius: 3px;
+    border-width: 0.15rem;
+    border-color: rgb(255, 69, 0);
+    margin-top: 10px;
+    margin-bottom: 10px;
+    margin-left: 10px;
+    padding: 10px 20px;
+    cursor: pointer;
+    box-shadow: var(--box-shadow);
+}
+
+.transactions {
+    display: flex;
+    flex-grow: 1;
+    flex-direction: column;
+    overflow-x: hidden;
+    overflow-y: scroll;
+    margin-left: 20px;
+    margin-top: 10px;
+    margin-bottom: 10px;
+}
+
+.transactions li {
+    display: flex;
+    justify-content: space-between;
+    background: radial-gradient(circle, rgba(255, 99, 71, 0.684) 0%, rgba(255, 69, 0, 0.256) 100%);
+    border-style: solid;
+    border-radius: 3px;
+    border-width: 0.15rem;
+    border-color: rgb(255, 69, 0);
+    margin-right: 30px;
+    margin-bottom: 10px;
+    padding: 10px 20px;
+    border: none;
+}
+
+.money {
+    display: flex;
+    flex-grow: 1;
+    flex-direction: row;
+    align-items: center;
+    margin-top: 20px;
+    margin-bottom: 30px;
+}
+
+.manage-money {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    border-radius: 5px;
+    margin: 2px;
+    padding: 20px;
+}
+
+.money-title {
+    font-size: 2vh;
+}
+
+.transfer {
+    display: flex;
+    flex-grow: 1;
+    flex-direction: column;
+    overflow-x: hidden;
+    overflow-y: scroll;
+    margin-top: 10px;
+    margin-bottom: 30px;
+}
+
+.transfer-header {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-evenly;
+    height: 10%;
+}
+
+.transfer-options {
+    display: flex;
+    flex-grow: 1;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+}
