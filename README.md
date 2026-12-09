@@ -2,19 +2,19 @@
 
 **Resource name:** `od_banking`  
 **Compatibility provider:** `qb-banking`  
-**Version:** `3.3.1`
+**Version:** `3.3.2`
 
 A modular multi-framework banking resource based on the supplied `qb-banking` resource. It is installed and started as `od_banking`, while exposing the legacy `qb-banking` provider name for existing resources.
 
 ## Compatibility contract
 
-The manifest declares:
+The manifest declares a resource replacement:
 
 ```lua
 provide 'qb-banking'
 ```
 
-This makes `od_banking` a drop-in provider for resources that declare `dependency 'qb-banking'` and preserves legacy export calls through the provider alias, for example:
+This lets `od_banking` satisfy resources that declare `dependency 'qb-banking'`. The server bridge also registers each public export under the legacy `qb-banking` export namespace, so existing calls continue to work:
 
 ```lua
 exports['qb-banking']:AddMoney('police', 5000, 'Society income')

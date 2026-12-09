@@ -247,20 +247,20 @@ end
 local function GetAccount(name) return Controller.accountService:getAccount(name) end
 local function GetAccountBalance(name) return Controller.accountService:getBalance(name) end
 
-exports('CreatePlayerAccount', CreatePlayerAccount)
-exports('CreateJobAccount', CreateJobAccount)
-exports('CreateGangAccount', CreateGangAccount)
-exports('CreateBankStatement', CreateBankStatement)
-exports('AddMoney', AddMoney)
-exports('AddGangMoney', AddMoney)
-exports('RemoveMoney', RemoveMoney)
-exports('RemoveGangMoney', RemoveMoney)
-exports('GetAccount', GetAccount)
-exports('GetGangAccount', GetAccount)
-exports('GetAccountBalance', GetAccountBalance)
+Banking.RegisterCompatibilityExport('CreatePlayerAccount', CreatePlayerAccount)
+Banking.RegisterCompatibilityExport('CreateJobAccount', CreateJobAccount)
+Banking.RegisterCompatibilityExport('CreateGangAccount', CreateGangAccount)
+Banking.RegisterCompatibilityExport('CreateBankStatement', CreateBankStatement)
+Banking.RegisterCompatibilityExport('AddMoney', AddMoney)
+Banking.RegisterCompatibilityExport('AddGangMoney', AddMoney)
+Banking.RegisterCompatibilityExport('RemoveMoney', RemoveMoney)
+Banking.RegisterCompatibilityExport('RemoveGangMoney', RemoveMoney)
+Banking.RegisterCompatibilityExport('GetAccount', GetAccount)
+Banking.RegisterCompatibilityExport('GetGangAccount', GetAccount)
+Banking.RegisterCompatibilityExport('GetAccountBalance', GetAccountBalance)
 
 -- Call this export after registering jobs at runtime in another resource.
-exports('SyncJobAccounts', function()
+Banking.RegisterCompatibilityExport('SyncJobAccounts', function()
     if not Banking.State.ready then return false, 'banking_not_ready' end
     return Banking.Services.jobAccounts:sync()
 end)

@@ -2,13 +2,13 @@ fx_version 'cerulean'
 game 'gta5'
 lua54 'yes'
 
--- Drop-in replacement provider: legacy dependencies and qb-banking exports resolve here.
+-- Replaces dependency resolution; bridge/compat/qb_exports.lua registers the runtime export aliases.
 provide 'qb-banking'
 
 name 'od_banking'
 author 'OscarDev (based on Kakarot qb-banking)'
 description 'OD Banking - Modular multi-framework banking resource with automatic database setup'
-version '3.3.1'
+version '3.3.2'
 
 ui_page 'html/index.html'
 
@@ -38,6 +38,7 @@ client_scripts {
 
 server_scripts {
     '@oxmysql/lib/MySQL.lua',
+    'bridge/compat/qb_exports.lua',
     'bridge/framework/server/init.lua',
     'bridge/framework/server/qb.lua',
     'bridge/framework/server/qbx.lua',

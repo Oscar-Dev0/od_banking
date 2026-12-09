@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.3.2
+
+- Added a Qbox-style compatibility export bridge for the `qb-banking` namespace alongside native `od_banking` exports.
+- Clarified the distinction between manifest `provide` and runtime export registration.
+
 ## 3.3.1
 
 - Split framework integration into named QB-Core, Qbox and ESX providers (`qb.lua`, `qbx.lua`, `esx.lua`) for client and server.

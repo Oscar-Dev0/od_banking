@@ -1,7 +1,7 @@
 Banking = Banking or {}
-Banking.VERSION = '3.3.1'
+Banking.VERSION = '3.3.2'
 -- Keep qb-banking event names for scripts that consume the legacy API.
--- The actual resource is now named od_banking and provides qb-banking in fxmanifest.
+-- Legacy exports are bridged under qb-banking by bridge/compat/qb_exports.lua.
 Banking.Events = {
     request = 'qb-banking:server:request',
     response = 'qb-banking:client:response',

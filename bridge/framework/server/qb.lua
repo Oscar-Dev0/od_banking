@@ -5,12 +5,68 @@ local Framework = Banking.Framework
 if Framework.name ~= 'qb' then return end
 Framework.providerLoaded = true
 
-local ok, core = pcall(function() return exports['qb-core']:GetCoreObject() end)
-if ok and type(core) == 'table' then Framework.core = core end
+local callbacks = {}
+local usableItems = {}
+
+local function getCore()
+    if GetResourceState('qb-core') ~= 'started' then return nil end
+    local ok, core = pcall(function() return exports['qb-core']:GetCoreObject() end)
+    if ok and type(core) == 'table' then
+        Framework.core = core
+        return core
+    end
+    return nil
+end
+
+local function registerCallbacks()
+    local core = getCore()
+    local functions = core and core.Functions
+    if not functions or type(functions.CreateCallback) ~= 'function' then return end
+
+    for name, entry in pairs(callbacks) do
+        functions.CreateCallback(name, function(source, cb, data)
+            cb((entry.legacyHandler or entry.handler)(source, data))
+        end)
+    end
+end
+
+local function registerUsableItems()
+    local core = getCore()
+    local functions = core and core.Functions
+    if not functions or type(functions.CreateUseableItem) ~= 'function' then return end
+
+    for itemName, callback in pairs(usableItems) do
+        functions.CreateUseableItem(itemName, callback)
+    end
+end
+
+local function refreshCore()
+    if not getCore() then return end
+    registerCallbacks()
+    registerUsableItems()
+end
+
+refreshCore()
+AddEventHandler('onResourceStart', function(resourceName)
+    if resourceName ~= 'qb-core' then return end
+    CreateThread(function()
+        -- QB-Core can announce its start before its exports and functions are ready.
+        for _ = 1, 40 do
+            Wait(250)
+            if getCore() then
+                registerCallbacks()
+                registerUsableItems()
+                return
+            end
+        end
+        print('^1[od_banking] QB-Core started but GetCoreObject was unavailable; compatibility callbacks were not registered.^0')
+    end)
+end)
 
 function Framework.getJobs()
-    if Framework.core and Framework.core.Shared and type(Framework.core.Shared.Jobs) == 'table' then
-        return Framework.core.Shared.Jobs
+    local core = getCore()
+    if core and core.Shared and type(core.Shared.Jobs) == 'table' then
+        return core.Shared.Jobs
     end
     local success, jobs = pcall(function() return exports['qb-core']:GetShared('Jobs') end)
     if success and type(jobs) == 'table' then return jobs end
@@ -18,8 +74,9 @@ function Framework.getJobs()
 end
 
 function Framework.getPlayer(source)
-    if Framework.core and Framework.core.Functions and Framework.core.Functions.GetPlayer then
-        return Framework.core.Functions.GetPlayer(source)
+    local core = getCore()
+    if core and core.Functions and core.Functions.GetPlayer then
+        return core.Functions.GetPlayer(source)
     end
     return nil
 end
@@ -32,8 +89,9 @@ end
 
 function Framework.getPlayerByIdentifier(identifier)
     if not identifier then return nil end
-    if Framework.core and Framework.core.Functions and Framework.core.Functions.GetPlayerByCitizenId then
-        local player = Framework.core.Functions.GetPlayerByCitizenId(identifier)
+    local core = getCore()
+    if core and core.Functions and core.Functions.GetPlayerByCitizenId then
+        local player = core.Functions.GetPlayerByCitizenId(identifier)
         if player then return player end
     end
     for _, playerId in ipairs(GetPlayers()) do
@@ -89,17 +147,11 @@ end
 
 function Framework.registerCallback(name, handler, legacyHandler)
     Framework.callbacks[name] = handler
-    local functions = Framework.core and Framework.core.Functions
-    if functions and type(functions.CreateCallback) == 'function' then
-        functions.CreateCallback(name, function(source, cb, data)
-            cb((legacyHandler or handler)(source, data))
-        end)
-    end
+    callbacks[name] = { handler = handler, legacyHandler = legacyHandler }
+    registerCallbacks()
 end
 
 function Framework.registerUsableItem(itemName, callback)
-    local functions = Framework.core and Framework.core.Functions
-    if functions and type(functions.CreateUseableItem) == 'function' then
-        functions.CreateUseableItem(itemName, callback)
-    end
+    usableItems[itemName] = callback
+    registerUsableItems()
 end
