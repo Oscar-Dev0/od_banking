@@ -71,6 +71,30 @@ function AccountService:getBalance(name)
     return account and (tonumber(account.account_balance) or 0) or 0
 end
 
+function AccountService:getJobBalance(name)
+    if not Config.JobAccounts or Config.JobAccounts.Enabled == false then
+        return nil, 'job_accounts_disabled'
+    end
+    if not self.state.ready then return nil, 'banking_not_ready' end
+
+    local jobs, jobsError = self.jobAccounts.framework.getJobs()
+    if type(jobs) ~= 'table' then return nil, jobsError or 'framework_jobs_unavailable' end
+
+    local registered = false
+    for key, definition in pairs(jobs) do
+        local jobName = type(definition) == 'table' and (definition.name or key) or key
+        if jobName == name then
+            registered = true
+            break
+        end
+    end
+    if not registered then return nil, 'job_not_found' end
+
+    local ok, reason, account = self.jobAccounts:ensureJobAccount(name, Config.JobAccounts.InitialBalance or 0)
+    if not ok then return nil, reason end
+    return tonumber(account and account.account_balance) or 0
+end
+
 function AccountService:rename(source, oldName, newName)
     local _, identifier = Banking.GetPlayer(source)
     local account = self.repository.get(oldName)

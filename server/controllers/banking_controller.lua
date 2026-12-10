@@ -246,6 +246,7 @@ local function RemoveMoney(accountName, amount, reason)
 end
 local function GetAccount(name) return Controller.accountService:getAccount(name) end
 local function GetAccountBalance(name) return Controller.accountService:getBalance(name) end
+local function GetJobAccountBalance(name) return Controller.accountService:getJobBalance(name) end
 
 Banking.RegisterCompatibilityExport('CreatePlayerAccount', CreatePlayerAccount)
 Banking.RegisterCompatibilityExport('CreateJobAccount', CreateJobAccount)
@@ -258,6 +259,7 @@ Banking.RegisterCompatibilityExport('RemoveGangMoney', RemoveMoney)
 Banking.RegisterCompatibilityExport('GetAccount', GetAccount)
 Banking.RegisterCompatibilityExport('GetGangAccount', GetAccount)
 Banking.RegisterCompatibilityExport('GetAccountBalance', GetAccountBalance)
+Banking.RegisterCompatibilityExport('GetJobAccountBalance', GetJobAccountBalance)
 
 -- Call this export after registering jobs at runtime in another resource.
 Banking.RegisterCompatibilityExport('SyncJobAccounts', function()

@@ -19,6 +19,7 @@ This lets `od_banking` satisfy resources that declare `dependency 'qb-banking'`.
 ```lua
 exports['qb-banking']:AddMoney('police', 5000, 'Society income')
 exports['qb-banking']:GetAccount('police')
+exports['qb-banking']:GetJobAccountBalance('police')
 exports['qb-banking']:SyncJobAccounts()
 ```
 
@@ -28,7 +29,7 @@ New integrations should use the actual resource name:
 exports['od_banking']:AddMoney('police', 5000, 'Society income')
 ```
 
-The existing callback/event namespace is intentionally unchanged (`qb-banking:server:*`, `qb-banking:client:*`) so scripts using the old callbacks continue to communicate with the new resource. The public exports remain `CreatePlayerAccount`, `CreateJobAccount`, `CreateGangAccount`, `CreateBankStatement`, `AddMoney`, `AddGangMoney`, `RemoveMoney`, `RemoveGangMoney`, `GetAccount`, `GetGangAccount`, `GetAccountBalance`, and `SyncJobAccounts`.
+The existing callback/event namespace is intentionally unchanged (`qb-banking:server:*`, `qb-banking:client:*`) so scripts using the old callbacks continue to communicate with the new resource. The public exports include `CreatePlayerAccount`, `CreateJobAccount`, `CreateGangAccount`, `CreateBankStatement`, `AddMoney`, `AddGangMoney`, `RemoveMoney`, `RemoveGangMoney`, `GetAccount`, `GetGangAccount`, `GetAccountBalance`, `GetJobAccountBalance`, and `SyncJobAccounts`.
 
 > Keep only one banking implementation active. Remove/rename the old `qb-banking` folder before starting `od_banking`; do not run both banking resources together.
 
@@ -89,6 +90,8 @@ Run `banking_syncjobs` from the server console to rescan. In-game, the command r
 exports['od_banking']:SyncJobAccounts()
 -- Existing scripts may continue to use exports['qb-banking']:SyncJobAccounts().
 ```
+
+`GetJobAccountBalance(jobName)` ensures a registered job account exists before reading its balance. This is useful for integrations such as the OS bossmenu when jobs are added after `od_banking` starts; it returns an error instead of treating a missing or conflicting account as a zero balance.
 
 A job whose name is already used by an account of another type is reported as a conflict and is not overwritten.
 
