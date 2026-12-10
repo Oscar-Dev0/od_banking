@@ -224,6 +224,86 @@ local function CreateBankStatement(source, account, amount, reason, kind, accoun
     if accountType == 'player' then account = 'checking' end
     return Controller.statements.create(identifier, account, tonumber(amount) or 0, reason or 'External transaction', kind or 'deposit')
 end
+
+-- Bossmenu society cash deposits use the regular OD Banking deposit flow so
+-- cash validation, account permissions, statements and rollback stay aligned.
+local function DepositJobMoney(source, jobName, amount, reason)
+    if not Banking.State.ready or type(jobName) ~= 'string' then
+        return { success = false, error = 'unavailable' }
+    end
+    local player, identifier = Banking.GetPlayer(source)
+    local playerData = player and Banking.GetPlayerData(player, source)
+    if not playerData or not playerData.job or playerData.job.name ~= jobName or playerData.job.isboss ~= true then
+        return { success = false, error = 'access' }
+    end
+    local account = Controller.accountService:getJobBalance(jobName)
+    if not identifier or account == nil then return { success = false, error = 'account' } end
+    return Controller.transactions:deposit(source, {
+        accountName = jobName,
+        amount = amount,
+        reason = Banking.NormalizeReason(reason, 'Bossmenu society deposit')
+    })
+end
+
+-- Pays an online employee from a job account and records both sides in
+-- bank_statements: a society withdrawal and a checking deposit for the worker.
+local function PayJobEmployee(source, jobName, targetIdentifier, amount, reason)
+    if not Banking.State.ready or type(jobName) ~= 'string'
+        or type(targetIdentifier) ~= 'string' or targetIdentifier == '' then
+        return { success = false, error = 'unavailable' }
+    end
+
+    amount = Banking.IsValidAmount(amount)
+    if not amount then return { success = false, error = 'amount' } end
+
+    local manager, managerIdentifier = Banking.GetPlayer(source)
+    local managerData = manager and Banking.GetPlayerData(manager, source)
+    if not managerIdentifier or not managerData or not managerData.job
+        or managerData.job.name ~= jobName or managerData.job.isboss ~= true then
+        return { success = false, error = 'access' }
+    end
+
+    local target = Banking.Framework.getPlayerByIdentifier(targetIdentifier)
+    if not target then return { success = false, error = 'player' } end
+    local targetSource = Banking.Framework.getSource(target)
+    local targetData = Banking.GetPlayerData(target, targetSource)
+    if not targetData or targetData.citizenid ~= targetIdentifier
+        or not targetData.job or targetData.job.name ~= jobName then
+        return { success = false, error = 'player' }
+    end
+
+    local balance, balanceError = Controller.accountService:getJobBalance(jobName)
+    if balance == nil then return { success = false, error = balanceError or 'account' } end
+    if balance < amount then return { success = false, error = 'money' } end
+
+    local note = Banking.NormalizeReason(reason, 'Empleado')
+    local statementReason = Banking.NormalizeReason(('Pago %s: %s'):format(jobName, note), 'Pago de sociedad')
+    if not Controller.accounts.adjust(jobName, amount, 'withdraw') then
+        return { success = false, error = 'money' }
+    end
+
+    if not Banking.Framework.addMoney(target, 'bank', amount, statementReason) then
+        Controller.accounts.adjust(jobName, amount, 'deposit')
+        return { success = false, error = 'error' }
+    end
+
+    local societyRecorded, societyStatementId = Controller.statements.create(
+        managerIdentifier, jobName, amount, statementReason, 'withdraw'
+    )
+    local employeeRecorded, employeeStatementId = Controller.statements.create(
+        targetIdentifier, 'checking', amount, statementReason, 'deposit'
+    )
+    if not societyRecorded or not employeeRecorded then
+        if societyStatementId then Controller.statements.deleteById(societyStatementId) end
+        if employeeStatementId then Controller.statements.deleteById(employeeStatementId) end
+        Banking.Framework.removeMoney(target, 'bank', amount, 'Bossmenu payment rollback')
+        Controller.accounts.adjust(jobName, amount, 'deposit')
+        return { success = false, error = 'error' }
+    end
+
+    return { success = true, message = 'Pago enviado y registrado en OD Banking.' }
+end
+
 local function AddMoney(accountName, amount, reason)
     amount = Banking.IsValidAmount(amount)
     if not amount or not Controller.accounts.get(accountName) then return false end
@@ -252,6 +332,8 @@ Banking.RegisterCompatibilityExport('CreatePlayerAccount', CreatePlayerAccount)
 Banking.RegisterCompatibilityExport('CreateJobAccount', CreateJobAccount)
 Banking.RegisterCompatibilityExport('CreateGangAccount', CreateGangAccount)
 Banking.RegisterCompatibilityExport('CreateBankStatement', CreateBankStatement)
+Banking.RegisterCompatibilityExport('DepositJobMoney', DepositJobMoney)
+Banking.RegisterCompatibilityExport('PayJobEmployee', PayJobEmployee)
 Banking.RegisterCompatibilityExport('AddMoney', AddMoney)
 Banking.RegisterCompatibilityExport('AddGangMoney', AddMoney)
 Banking.RegisterCompatibilityExport('RemoveMoney', RemoveMoney)
