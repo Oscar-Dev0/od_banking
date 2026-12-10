@@ -84,6 +84,11 @@ function Repository.adjust(accountName, amount, direction)
     local account = Banking.State.accounts[accountName]
     if account then
         account.account_balance = (tonumber(account.account_balance) or 0) + (direction == 'deposit' and amount or -amount)
+        if account.account_type == 'job' then
+            -- The event carries only the job account name; bossmenu clients
+            -- fetch the current balance through their server-authorized callback.
+            TriggerClientEvent('od_banking:client:SocietyBalanceChanged', -1, accountName)
+        end
     end
     return true
 end
