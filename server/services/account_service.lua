@@ -72,18 +72,25 @@ function AccountService:getBalance(name)
 end
 
 function AccountService:getJobBalance(name)
+    if type(name) ~= 'string' or not Banking.IsValidAccountName(name) then return nil, 'invalid_job_name' end
+    if not self.state.ready then return nil, 'banking_not_ready' end
+
+    local existing = self.repository.refresh(name)
+    if existing then
+        if existing.account_type ~= 'job' then return nil, 'account_name_conflict' end
+        return tonumber(existing.account_balance) or 0
+    end
+
     if not Config.JobAccounts or Config.JobAccounts.Enabled == false then
         return nil, 'job_accounts_disabled'
     end
-    if not self.state.ready then return nil, 'banking_not_ready' end
 
     local jobs, jobsError = self.jobAccounts.framework.getJobs()
     if type(jobs) ~= 'table' then return nil, jobsError or 'framework_jobs_unavailable' end
 
     local registered = false
     for key, definition in pairs(jobs) do
-        local jobName = type(definition) == 'table' and (definition.name or key) or key
-        if jobName == name then
+        if key == name or (type(definition) == 'table' and definition.name == name) then
             registered = true
             break
         end

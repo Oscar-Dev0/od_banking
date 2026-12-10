@@ -31,11 +31,12 @@ local function normalizeJobNames(jobs)
     local names = {}
     for key, definition in pairs(jobs) do
         local name
-        if type(definition) == 'table' then
-            name = definition.name or key
-        elseif type(key) == 'string' then
-            -- Allows registries that map a job name directly to its label.
+        if type(key) == 'string' then
+            -- Framework registries are normally keyed by the canonical job name.
             name = key
+        elseif type(definition) == 'table' then
+            -- Also accept array-style registries that store the name in each row.
+            name = definition.name
         end
 
         if type(name) == 'string' and name ~= '' then

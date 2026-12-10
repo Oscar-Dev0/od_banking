@@ -16,6 +16,24 @@ function Repository.get(accountName)
     return Banking.State.accounts[accountName]
 end
 
+-- Reads the authoritative row for external integrations, refreshing the local
+-- cache so direct SQL updates made by compatible resources cannot leave a stale
+-- society balance in memory.
+function Repository.refresh(accountName)
+    local account = MySQL.single.await(
+        'SELECT * FROM bank_accounts WHERE account_name = ?',
+        { accountName }
+    )
+    if not account then
+        Banking.State.accounts[accountName] = nil
+        return nil
+    end
+
+    account.account_balance = tonumber(account.account_balance) or 0
+    Banking.State.accounts[accountName] = account
+    return account
+end
+
 function Repository.create(citizenid, accountName, balance, accountType, users)
     local insertId = MySQL.insert.await(
         'INSERT INTO bank_accounts (citizenid, account_name, account_balance, account_type, users) VALUES (?, ?, ?, ?, ?)',
